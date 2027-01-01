@@ -1,0 +1,39 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>Confirmation — RADIO NOTRE DAME DE BANGUI</title>
+<style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b1f3a;color:#fff;font:17px/1.5 system-ui,sans-serif;text-align:center}
+main{max-width:420px;padding:32px 24px}
+img{width:140px;height:140px;border-radius:20px;background:#fff}
+h1{font-size:25px;line-height:1.25;margin:24px 0 8px}
+p{margin:0 0 24px;color:#c3cfe0}
+a{display:block;background:#d4af37;color:#0b1f3a;font-weight:700;text-decoration:none;border-radius:99px;padding:15px 24px}
+[hidden]{display:none}
+</style></head><body><main>
+<img src="logo-email.jpg" alt="Logo de RADIO NOTRE DAME DE BANGUI">
+<h1 id="titre" aria-live="polite">Confirmation en cours…</h1>
+<p id="texte">Un instant, s'il vous plaît.</p>
+<a id="ouvrir" href="rndbangui://" hidden>Ouvrir l'application</a>
+</main><script>
+// Le lien de l'e-mail apporte un jeton à usage unique ; la clé ci-dessous est la clé publique de l'application.
+var titre = document.getElementById("titre"), texte = document.getElementById("texte"), ouvrir = document.getElementById("ouvrir");
+var jeton = new URLSearchParams(location.search).get("token_hash");
+history.replaceState(null, "", location.pathname);
+if (/android/i.test(navigator.userAgent)) {
+  ouvrir.href = "intent://accueil#Intent;scheme=rndbangui;package=org.radionotredamedebangui.app;end";
+}
+function afficher(t, m, lien) { titre.textContent = t; texte.textContent = m; ouvrir.hidden = !lien; }
+if (!jeton) afficher("Lien incomplet", "Ouvrez de nouveau le lien reçu par e-mail.", false);
+else fetch("https://cvuxsecqxrgidogcpvza.supabase.co/auth/v1/verify", {
+  method: "POST",
+  headers: { apikey: "sb_publishable_mcwWsD4rJJjmuAx_dBC9SA_Aqky7WP4", "Content-Type": "application/json" },
+  body: JSON.stringify({ type: "signup", token_hash: jeton })
+}).then(function (r) {
+  if (r.ok) {
+    afficher("Adresse e-mail confirmée", "Votre compte est prêt. Vous pouvez maintenant retourner dans l'application.", true);
+    if (/android|iphone|ipad/i.test(navigator.userAgent)) setTimeout(function () { location.href = ouvrir.href; }, 1500);
+  } else if (r.status >= 500) throw 0;
+  else afficher("Lien déjà utilisé ou expiré", "Si votre adresse est déjà confirmée, connectez-vous dans l'application. Sinon, demandez un nouveau code.", true);
+}).catch(function () { afficher("Pas de connexion", "Vérifiez votre connexion internet, puis ouvrez de nouveau le lien reçu par e-mail.", false); });
+</script></body></html>
